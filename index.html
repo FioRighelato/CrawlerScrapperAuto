@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard ODS 5 y 8 - Igualdad de Género y Trabajo Decente</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --primary-dark: #001219;
+      --primary-teal: #005F73;
+      --primary-cyan: #0A9396;
+      --accent-green: #94D2BD;
+      --accent-cream: #E9D8A6;
+      --accent-orange: #EE9B00;
+      --accent-brown: #CA6702;
+      --accent-red: #BB3E03;
+      --secondary-red: #AE2012;
+      --dark-red: #9B2226;
+    }
+    
+    * { 
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #D6F3FF 0%, #E8F8FF 100%);
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+    }
+    
+    h1, h2, h3, h4, h5, h6, .heading {
+      font-family: 'Oswald', serif;
+      font-weight: 700;
+    }
+    
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 100vh;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+      backdrop-filter: blur(12px);
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      padding: 2rem 1.5rem;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--primary-teal);
+      border-radius: 3px;
+    }
+    
+    .sidebar-logos {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid rgba(0, 95, 115, 0.1);
+    }
+    
+    .sidebar-logos img {
+      max-width: 100%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    
+    .logo-onu {
+      width: 220px;
+    }
+    
+    .ods-logos-row {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .logo-ods {
+      width: 90px;
+    }
+    
+    .sidebar-filters {
+      background: linear-gradient(135deg, var(--primary-teal) 0%, var(--primary-cyan) 100%);
+      padding: 1.5rem;
+      border-radius: 12px;
+      color: white;
+      box-shadow: 0 4px 12px rgba(0, 95, 115, 0.3);
+    }
+    
+    .sidebar-filters h3 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    
+    .filter-group {
+      margin-bottom: 1rem;
+    }
+    
+    .filter-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .filter-group select,
+    .filter-group input {
+      width: 100%;
+      padding: 0.6rem;
+      border-radius: 8px;
+      border: none;
+      background-color: white;
+      color: var(--primary-teal);
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+    
+    .filter-group select:focus,
+    .filter-group input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+    }
+    
+    .apply-filter-btn {
+      width: 100%;
+      background-color: var(--accent-orange);
+      color: white;
+      border: none;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    
+    .apply-filter-btn:hover:not(:disabled) {
+      background-color: var(--accent-brown);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(202, 103, 2, 0.4);
+    }
+    
+    .apply-filter-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .main-content {
+      margin-left: 300px;
+      padding: 2.5rem;
+      min-height: 100vh;
+    }
+    
+    .page-header {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+      backdrop-filter: blur(10px);
+      padding: 2.5rem;
+      border-radius: 20px;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .page-header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--dark-red);
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+    
+    .page-header p {
+      color: #4B5563;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      max-width: 900px;
+    }
+    
+    .card { 
+      background: white;
+      border-radius: 16px; 
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      padding: 2rem; 
+      margin-bottom: 2rem;
+      border-left: 5px solid var(--primary-teal);
+      transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .card.accent-8 { border-left-color: var(--dark-red); }
+    .card.accent-5 { border-left-color: var(--accent-red); }
+    
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .counter-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s ease;
+      border-top: 4px solid var(--primary-teal);
+    }
+    
+    .counter-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    .counter {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--dark-red);
+      margin-bottom: 0.5rem;
+    }
+    
+    .counter-label {
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      color: #666;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+    
+    .year-select {
+      margin-left: 5px;
+      background-color: white;
+      color: black;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      z-index: 9999;
+    }
+    
+    .chart-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 400px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
+    thead {
+      background: linear-gradient(135deg, var(--primary-teal) 0%, var(--primary-cyan) 100%);
+      color: white;
+    }
+    
+    th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+    
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    
+    tbody tr:hover {
+      background-color: #f8f9fa;
+    }
+    
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background-color: #f9fafb;
+      border-radius: 12px;
+    }
+    
+    .pagination-btn {
+      background: linear-gradient(135deg, var(--primary-teal) 0%, var(--primary-cyan) 100%);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+    
+    .pagination-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(10, 147, 150, 0.4);
+    }
+    
+    .pagination-btn:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    .pagination-info {
+      font-weight: 700;
+      color: var(--primary-teal);
+      min-width: 150px;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+      
+      .main-content {
+        margin-left: 0;
+        padding: 1.5rem;
+      }
+      
+      .page-header h1 {
+        font-size: 1.8rem;
+      }
+      
+      .counter {
+        font-size: 2rem;
+      }
+    }
+    
+    #scrapingStatusBox {
+      display: none;
+      background: linear-gradient(135deg, var(--accent-green) 0%, #0A9396 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+    
+    #scrapingStatusBox div:first-child {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    
+    #scrapingStatusBox div:nth-child(2) {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+    
+    #scrapingStatusBox div:last-child {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    #scrapingStatusBox div:last-child div {
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    
+    #scrapingStatusBox div:last-child span {
+      font-size: 0.9rem;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logos">
+      <a href="https://www.un.org/sustainabledevelopment/es/objetivos-de-desarrollo-sostenible/" target="_blank">
+        <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/S_SDG_logo_UN_emblem_horizontal_trans_WEB-1024x120-bGxT01xeokfCagBmWlT3Q0Hyv9TbdN.png" alt="ODS ONU" class="logo-onu">
+      </a>
+      
+      <div class="ods-logos-row">
+        <a href="https://www.un.org/sustainabledevelopment/es/gender-equality/" target="_blank">
+          <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/recurso-5-cFKJpY7UutvnPHkiP1ljqBJfLoQDaB.png" alt="ODS 5" class="logo-ods">
+        </a>
+        <a href="https://www.un.org/sustainabledevelopment/es/economic-growth/" target="_blank">
+          <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/recurso-8-ghx3shgc92RNU934CKpGVi5iNZwTiQ.png" alt="ODS 8" class="logo-ods">
+        </a>
+      </div>
+    </div>
+    
+    <!-- Removed duplicate filter functions and fixed IDs -->
+    <div class="sidebar-filters">
+      <h3>Control del Scraper</h3>
+
+      <div class="filter-group">
+        <label for="scrapePages">Cantidad de páginas:</label>
+        <input type="number" id="scrapePages" min="1" max="50" value="10">
+      </div>
+
+      <button id="startScraper" class="apply-filter-btn" style="background-color: var(--accent-green);">
+        Iniciar Scraping
+      </button>
+
+      <button id="cleanDB" class="apply-filter-btn" style="background-color: var(--accent-red);">
+        Limpiar Datos
+      </button>
+
+      <hr style="margin: 1rem 0; border: 1px solid rgba(255,255,255,0.3);">
+
+      <h3>Filtrar por Año</h3>
+      <div class="filter-group">
+        <label for="filterFromYear">Desde:</label>
+        <select id="filterFromYear"></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterToYear">Hasta:</label>
+        <select id="filterToYear"></select>
+      </div>
+      <button id="applyFilter" class="apply-filter-btn">Aplicar Filtro</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Added scraping status notification box -->
+    <div id="scrapingStatusBox">
+      <div>
+        Scraping en Procesamiento...
+      </div>
+      <div>
+        Por favor espera mientras se descargan y procesan los datos. Esta página se actualizará automáticamente cuando termine.
+      </div>
+      <div>
+        <div style="width: 8px; height: 8px; background: white; border-radius: 50%; animation: pulse 1.5s infinite;"></div>
+        <span id="scrapingStatus">Procesando...</span>
+      </div>
+    </div>
+    
+    <div class="page-header">
+      <h1>Dashboard ODS 5 y 8</h1>
+      <p class="text-gray-700 leading-relaxed text-justify">
+        Este análisis aborda la evolución del empleo en Argentina, con especial énfasis en la participación 
+        femenina y la tasa de feminización a lo largo del tiempo. Se busca reflejar los avances y brechas en el acceso 
+        a empleos formales y en la distribución por género, de acuerdo con los lineamientos del 
+        <strong>Objetivo de Desarrollo Sostenible Nº 8 y Nº 5 (Trabajo Decente y Crecimiento Económico)</strong>.
+      </p>
+    </div>
+
+    <!-- Fixed counter IDs and added proper year selects -->
+    <div class="counter-grid">
+      <div class="counter-card">
+        <div id="totalRecords" class="counter">0</div>
+        <div class="counter-label">Total Registros</div>
+      </div>
+
+      <div class="counter-card">
+        <div id="femaleActive" class="counter">0</div>
+        <div class="counter-label">
+          Mujeres activas
+          <select id="femaleYearSelect" class="year-select"></select>
+        </div>
+      </div>
+
+      <div class="counter-card">
+        <div id="maleActive" class="counter">0</div>
+        <div class="counter-label">
+          Hombres activos
+          <select id="maleYearSelect" class="year-select"></select>
+        </div>
+      </div>
+
+
+    </div>
+
+    <!-- ODS 8 -->
+    <div class="card accent-8">
+      <h2 style="color: var(--dark-red);" class="text-3xl font-extrabold mb-6 text-center">
+        Análisis de Empleo y Trabajo Decente (ODS 8)
+      </h2>
+
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <div class="bg-white rounded-xl p-6 shadow-md border-2" style="border-color: var(--primary-teal);">
+          <h4 class="text-xl font-bold mb-4 text-center uppercase" style="color: var(--primary-teal);">
+            Evolución del Empleo por Género
+          </h4>
+          <div class="chart-wrapper">
+            <canvas id="employmentByGenderChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-md border-2" style="border-color: var(--primary-teal);">
+          <h4 class="text-xl font-bold mb-4 text-center uppercase" style="color: var(--primary-teal);">
+            Evolución de la Tasa de Feminización
+          </h4>
+          <div class="chart-wrapper">
+            <canvas id="feminizationRateChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 shadow-md border-2" style="border-color: var(--primary-teal);">
+        <h4 class="text-xl font-bold mb-4 text-center uppercase" style="color: var(--primary-teal);">
+          Empleo Total Apilado por Sexo
+        </h4>
+        <div class="chart-wrapper">
+          <canvas id="stackedEmploymentChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card accent-8">
+        <h3 class="text-2xl font-bold mb-4" style="color: var(--dark-red);">Datos Detallados de Empleo</h3>
+        <div class="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Año</th>
+                <th>Puestos Mujeres</th>
+                <th>Puestos Hombres</th>
+                <th>Total</th>
+                <th>Feminización (%)</th>
+              </tr>
+            </thead>
+            <tbody id="employmentTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-controls">
+          <button class="pagination-btn" id="employmentPrevBtn">← Anterior</button>
+          <span class="pagination-info">Página <span id="employmentCurrentPage">1</span> de <span id="employmentTotalPages">1</span></span>
+          <button class="pagination-btn" id="employmentNextBtn">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ODS 5 -->
+    <div class="card accent-5">
+      <h2 style="color: var(--accent-red);" class="text-3xl font-extrabold mb-8 text-center">
+        Análisis de Brecha Salarial (ODS 5)
+      </h2>
+
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <div class="bg-white rounded-xl p-6 shadow-md border-2" style="border-color: var(--accent-orange);">
+          <h4 class="text-xl font-bold mb-4 text-center uppercase" style="color: var(--accent-orange);">
+            Brecha Salarial Promedio
+          </h4>
+          <div class="chart-wrapper">
+            <canvas id="salaryGaugeChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-md border-2" style="border-color: var(--accent-orange);">
+          <h4 class="text-xl font-bold mb-4 text-center uppercase" style="color: var(--accent-orange);">
+            Comparativa Salarial Actual
+          </h4>
+          <div class="chart-wrapper">
+            <canvas id="salaryComparisonChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-6 shadow-md border-2" style="border-color: var(--accent-orange);">
+        <h4 class="text-xl font-bold mb-4 text-center uppercase" style="color: var(--accent-orange);">
+          Evolución del Salario Promedio
+        </h4>
+        <div class="chart-wrapper">
+          <canvas id="salaryTrendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card accent-5">
+        <h3 class="text-2xl font-bold mb-4" style="color: var(--accent-red);">Datos Detallados de Brecha Salarial</h3>
+        <div class="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Año</th>
+                <th>Ocupación</th>
+                <th>Salario Hombres</th>
+                <th>Salario Mujeres</th>
+                <th>Brecha (%)</th>
+              </tr>
+            </thead>
+            <tbody id="salaryTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-controls">
+          <button class="pagination-btn" id="salaryPrevBtn">← Anterior</button>
+          <span class="pagination-info">Página <span id="salaryCurrentPage">1</span> de <span id="salaryTotalPages">1</span></span>
+          <button class="pagination-btn" id="salaryNextBtn">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="text-2xl font-bold mb-4" style="color: var(--primary-teal);">Historial de Scraping</h3>
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Estado</th>
+              <th>Inicio</th>
+              <th>Fin</th>
+              <th>URLs</th>
+              <th>Registros</th>
+            </tr>
+          </thead>
+          <tbody id="jobsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    const ITEMS_PER_PAGE = 20;
+    
+    let allEmploymentData = [];
+    let allSalaryData = [];
+    let filteredEmploymentData = [];
+    let filteredSalaryData = [];
+    let employmentCurrentPage = 1;
+    let salaryCurrentPage = 1;
+    
+    let chartInstances = {
+      employmentByGender: null,
+      feminizationRate: null,
+      stackedEmployment: null,
+      salaryTrend: null,
+      salaryComparison: null,
+      salaryGauge: null
+    };
+
+    const sum = (data, y, key) => {
+      const filtered = data.filter(d => parseInt(d.year) === parseInt(y));
+      if (!filtered.length) return 0;
+      return Math.max(...filtered.map(d => parseFloat(d[key]) || 0), 0);
+    };
+
+    const avg = (data, y, key) => {
+      const filtered = data.filter(d => parseInt(d.year) === parseInt(y));
+      if (filtered.length === 0) return 0;
+      const vals = filtered.map(d => parseFloat(d[key]) || 0);
+      const total = vals.reduce((a, b) => a + b, 0);
+      return total / vals.length;
+    };
+
+    function destroyChart(name) {
+      if (chartInstances[name]) {
+        chartInstances[name].destroy();
+        chartInstances[name] = null;
+      }
+    }
+
+    async function pollScrapingStatus() {
+      try {
+        const response = await fetch(`${API_URL}/scrape/status`);
+        const status = await response.json();
+        return status.is_running;
+      } catch (err) {
+        console.error('[v0] Error checking scraping status:', err);
+        return false;
+      }
+    }
+
+    function checkScrapingAndRefresh(maxWait = 600000) {
+      const startTime = Date.now();
+      const statusBox = document.getElementById('scrapingStatusBox');
+      
+      const checkInterval = setInterval(async () => {
+        const isRunning = await pollScrapingStatus();
+        const elapsed = Date.now() - startTime;
+        
+        if (!isRunning) {
+          // Scraping is done
+          clearInterval(checkInterval);
+          statusBox.style.display = 'none';
+          console.log('[v0] Scraping completed, reloading data...');
+          await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 sec for DB writes
+          loadData();
+          location.reload(); // Auto-refresh page
+        } else if (elapsed > maxWait) {
+          // Timeout after 10 minutes
+          clearInterval(checkInterval);
+          statusBox.style.display = 'none';
+          alert('El scraping tardó demasiado tiempo. Por favor recarga la página.');
+        }
+      }, 2000); // Check every 2 seconds
+    }
+
+    async function loadData() {
+      try {
+        const [emp, sal, jobs] = await Promise.all([
+          fetch(`${API_URL}/employment`).then(r => r.json()).catch(() => []),
+          fetch(`${API_URL}/salary-gap`).then(r => r.json()).catch(() => []),
+          fetch(`${API_URL}/jobs`).then(r => r.json()).catch(() => [])
+        ]);
+        
+        allEmploymentData = emp || [];
+        allSalaryData = sal || [];
+        filteredEmploymentData = [...allEmploymentData];
+        filteredSalaryData = [...allSalaryData];
+        
+        console.log("[v0] Datos cargados:", allEmploymentData.length, allSalaryData.length);
+        
+        fillYearSelectors();
+        updateCounters();
+        renderAll(filteredEmploymentData, filteredSalaryData, jobs);
+      } catch (error) {
+        console.error('[v0] Error cargando datos:', error);
+      }
+    }
+
+    function fillYearSelectors() {
+      const empYears = allEmploymentData.map(d => parseInt(d.year)).filter(y => !isNaN(y));
+      const salYears = allSalaryData.map(d => parseInt(d.year)).filter(y => !isNaN(y));
+      
+      const years = [...new Set([...empYears, ...salYears])].sort((a, b) => a - b);
+      
+      console.log("[v0] All available years:", years, "Min:", Math.min(...years), "Max:", Math.max(...years));
+      
+      if (years.length === 0) {
+        console.warn("[v0] No years found in data");
+        return;
+      }
+      
+      // Fill filter selectors (side panel)
+      const filterFromYear = document.querySelector('#filterFromYear');
+      const filterToYear = document.querySelector('#filterToYear');
+      
+      if (filterFromYear) {
+        filterFromYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        filterFromYear.value = years[0];
+      }
+      
+      if (filterToYear) {
+        filterToYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        filterToYear.value = years[years.length - 1];
+      }
+      
+      // Fill counter year selectors
+      const femaleSelect = document.querySelector('#femaleYearSelect');
+      const maleSelect = document.querySelector('#maleYearSelect');
+      
+      if (femaleSelect) {
+        femaleSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        femaleSelect.value = years[years.length - 1];
+      }
+      
+      if (maleSelect) {
+        maleSelect.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        maleSelect.value = years[years.length - 1];
+      }
+    }
+
+    function updateCounters() {
+      const totalRecords = allEmploymentData.length + allSalaryData.length;
+      document.getElementById('totalRecords').textContent = totalRecords.toLocaleString('es-AR');
+
+      const latestYear = Math.max(
+        ...allEmploymentData.map(d => +d.year || 0),
+        ...allSalaryData.map(d => +d.year || 0)
+      ) || new Date().getFullYear();
+      
+      console.log("[v0] Latest year found:", latestYear);
+
+      // Get employment data for latest year
+      const latestEmpData = allEmploymentData.filter(d => +d.year === latestYear);
+      const femaleActive = latestEmpData.length > 0 
+        ? Math.max(...latestEmpData.map(d => parseFloat(d.female_jobs) || 0), 0)
+        : 0;
+      const maleActive = latestEmpData.length > 0
+        ? Math.max(...latestEmpData.map(d => parseFloat(d.male_jobs) || 0), 0)
+        : 0;
+
+      document.getElementById('femaleActive').textContent = Math.round(femaleActive).toLocaleString('es');
+      document.getElementById('maleActive').textContent = Math.round(maleActive).toLocaleString('es');
+      
+      console.log("[v0] Counters updated - Female:", femaleActive, "Male:", maleActive);
+    }
+
+    function renderEmploymentByGender(data) {
+      destroyChart('employmentByGender');
+      if (!data || !data.length) return;
+      
+      const ctx = document.getElementById('employmentByGenderChart').getContext('2d');
+      const years = [...new Set(data.map(d => d.year))].sort((a, b) => a - b);
+      const female = years.map(y => sum(data, y, 'female_jobs'));
+      const male = years.map(y => sum(data, y, 'male_jobs'));
+      
+      chartInstances.employmentByGender = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: years,
+          datasets: [
+            { label: 'Mujeres', data: female, borderColor: '#9B2226', fill: false, tension: 0.3, borderWidth: 3 },
+            { label: 'Hombres', data: male, borderColor: '#0A9396', fill: false, tension: 0.3, borderWidth: 3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+      });
+    }
+
+    function renderFeminizationRate(data) {
+      destroyChart('feminizationRate');
+      if (!data || !data.length) return;
+      
+      const ctx = document.getElementById('feminizationRateChart').getContext('2d');
+      const years = [...new Set(data.map(d => d.year))].sort((a, b) => a - b);
+      const rates = years.map(y => avg(data, y, 'feminization_rate'));
+      
+      chartInstances.feminizationRate = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: years,
+          datasets: [
+            { label: 'Feminización (%)', data: rates, borderColor: '#BB3E03', fill: true, backgroundColor: 'rgba(187, 62, 3, 0.1)', tension: 0.3, borderWidth: 3 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+      });
+    }
+
+    function renderStackedEmployment(data) {
+      destroyChart('stackedEmployment');
+      if (!data || !data.length) return;
+      
+      const ctx = document.getElementById('stackedEmploymentChart').getContext('2d');
+      const years = [...new Set(data.map(d => d.year))].sort((a, b) => a - b);
+      
+      // Use MAX instead of SUM to avoid duplicate accumulation
+      const female = years.map(y => {
+        const yearData = data.filter(d => d.year == y);
+        return Math.max(...yearData.map(d => parseFloat(d.female_jobs) || 0), 0);
+      });
+      
+      const male = years.map(y => {
+        const yearData = data.filter(d => d.year == y);
+        return Math.max(...yearData.map(d => parseFloat(d.male_jobs) || 0), 0);
+      });
+      
+      chartInstances.stackedEmployment = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: years,
+          datasets: [
+            { label: 'Mujeres', data: female, backgroundColor: '#9B2226' },
+            { label: 'Hombres', data: male, backgroundColor: '#0A9396' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true } },
+          plugins: { legend: { position: 'top' } }
+        }
+      });
+    }
+
+    function renderSalaryCharts(data) {
+      if (!data || !data.length) {
+        console.log("[v0] No salary data to render - data is:", data);
+        return;
+      }
+      
+      console.log("[v0] Rendering salary charts with", data.length, "rows");
+      
+      const years = [...new Set(data.map(d => d.year))].sort((a, b) => a - b);
+      console.log("[v0] Salary years:", years);
+      
+      const maleAvg = years.map(y => {
+        const yearData = data.filter(d => parseInt(d.year) === parseInt(y));
+        const values = yearData.map(d => {
+          const val = parseFloat(d.male_avg_salary);
+          return !isNaN(val) && val > 0 ? val : 0;
+        }).filter(v => v > 0);
+        return values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+      });
+      
+      const femaleAvg = years.map(y => {
+        const yearData = data.filter(d => parseInt(d.year) === parseInt(y));
+        const values = yearData.map(d => {
+          const val = parseFloat(d.female_avg_salary);
+          return !isNaN(val) && val > 0 ? val : 0;
+        }).filter(v => v > 0);
+        return values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+      });
+      
+      const latestYear = years[years.length - 1];
+      const lastMale = maleAvg[maleAvg.length - 1] || 0;
+      const lastFemale = femaleAvg[femaleAvg.length - 1] || 0;
+      const gap = lastMale > 0 && lastFemale > 0 ? ((lastMale - lastFemale) / lastMale) * 100 : 0;
+
+      console.log("[v0] Latest year:", latestYear, "Male avg:", lastMale, "Female avg:", lastFemale, "Gap:", gap);
+
+      // Trend Chart
+      destroyChart('salaryTrend');
+      const ctx1 = document.getElementById('salaryTrendChart');
+      if (ctx1) {
+        chartInstances.salaryTrend = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels: years,
+            datasets: [
+              { label: 'Hombres', data: maleAvg, borderColor: '#0A9396', tension: 0.3, fill: false, borderWidth: 3 },
+              { label: 'Mujeres', data: femaleAvg, borderColor: '#9B2226', tension: 0.3, fill: false, borderWidth: 3 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+        });
+      }
+
+      // Comparison Chart
+      destroyChart('salaryComparison');
+      const ctx2 = document.getElementById('salaryComparisonChart');
+      if (ctx2) {
+        chartInstances.salaryComparison = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: ['Hombres', 'Mujeres'],
+            datasets: [{
+              label: 'Salario Promedio ' + latestYear,
+              data: [lastMale, lastFemale],
+              backgroundColor: ['#0A9396', '#9B2226']
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+
+      // Gauge Chart
+      destroyChart('salaryGauge');
+      const ctx3 = document.getElementById('salaryGaugeChart');
+      if (ctx3) {
+        chartInstances.salaryGauge = new Chart(ctx3, {
+          type: 'doughnut',
+          data: {
+            labels: ['Brecha', 'Equidad'],
+            datasets: [{
+              data: [gap, 100 - gap],
+              backgroundColor: ['#9B2226', '#E5E7EB'],
+              cutout: '75%',
+              circumference: 180,
+              rotation: 270
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+          plugins: [{
+            id: 'text',
+            afterDraw(chart) {
+              const { ctx, width, height } = chart;
+              ctx.save();
+              ctx.font = 'bold 24px Segoe UI';
+              ctx.fillStyle = '#9B2226';
+              ctx.textAlign = 'center';
+              ctx.fillText(gap.toFixed(1) + '%', width / 2, height / 1.2);
+              ctx.restore();
+            }
+          }]
+        });
+      }
+    }
+
+    function renderEmploymentTable() {
+      const start = (employmentCurrentPage - 1) * ITEMS_PER_PAGE;
+      const end = start + ITEMS_PER_PAGE;
+      const pageData = filteredEmploymentData.slice(start, end);
+      const maxPage = Math.ceil(filteredEmploymentData.length / ITEMS_PER_PAGE) || 1;
+      
+      document.getElementById('employmentCurrentPage').textContent = employmentCurrentPage;
+      document.getElementById('employmentTotalPages').textContent = maxPage;
+      document.getElementById('employmentPrevBtn').disabled = employmentCurrentPage === 1;
+      document.getElementById('employmentNextBtn').disabled = employmentCurrentPage === maxPage;
+      
+      document.querySelector('#employmentTableBody').innerHTML = pageData
+        .map(d => `<tr>
+          <td><strong>${d.year}</strong></td>
+          <td>${Number(d.female_jobs).toLocaleString('es-AR')}</td>
+          <td>${Number(d.male_jobs).toLocaleString('es-AR')}</td>
+          <td><strong>${Number(d.total_jobs).toLocaleString('es-AR')}</strong></td>
+          <td style="color: var(--accent-red); font-weight: 600;">${d.feminization_rate}%</td>
+        </tr>`).join('');
+    }
+
+    function renderSalaryTable() {
+      const start = (salaryCurrentPage - 1) * ITEMS_PER_PAGE;
+      const end = start + ITEMS_PER_PAGE;
+      const pageData = filteredSalaryData.slice(start, end);
+      const maxPage = Math.ceil(filteredSalaryData.length / ITEMS_PER_PAGE) || 1;
+      
+      document.getElementById('salaryCurrentPage').textContent = salaryCurrentPage;
+      document.getElementById('salaryTotalPages').textContent = maxPage;
+      document.getElementById('salaryPrevBtn').disabled = salaryCurrentPage === 1;
+      document.getElementById('salaryNextBtn').disabled = salaryCurrentPage === maxPage;
+      
+      console.log("[v0] Rendering salary table with", filteredSalaryData.length, "total rows, showing page", salaryCurrentPage);
+      
+      const tbody = document.querySelector('#salaryTableBody');
+      if (filteredSalaryData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: #9ca3af;">No hay datos de brecha salarial cargados</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = pageData.map(d => `<tr>
+        <td><strong>${d.year}</strong></td>
+        <td>${d.occupation || '—'}</td>
+        <td>${Number(d.male_avg_salary || 0).toLocaleString('es-AR')}</td>
+        <td>${Number(d.female_avg_salary || 0).toLocaleString('es-AR')}</td>
+        <td style="color: var(--secondary-red); font-weight: 600;">${parseFloat(d.gap_percentage || 0).toFixed(2)}%</td>
+      </tr>`).join('');
+    }
+
+    function renderJobsTable(jobs) {
+      document.querySelector('#jobsTableBody').innerHTML = (jobs || [])
+        .map(j => `<tr>
+          <td>${j.id}</td>
+          <td><span style="background-color: ${j.status === 'completed' ? '#10b981' : '#f59e0b'}; color: white; padding: 0.25rem 0.75rem; border-radius: 4px; font-weight: 600;">${j.status}</span></td>
+          <td>${j.started_at}</td>
+          <td>${j.completed_at || '—'}</td>
+          <td>${j.urls_processed}</td>
+          <td>${j.records_found}</td>
+        </tr>`).join('');
+    }
+
+    function renderAll(emp, sal, jobs) {
+      console.log("[v0] renderAll called with:", emp.length, "employment rows,", sal.length, "salary rows");
+      renderEmploymentByGender(emp);
+      renderFeminizationRate(emp);
+      renderStackedEmployment(emp);
+      
+      if (sal && sal.length > 0) {
+        console.log("[v0] Salary data found, rendering charts...");
+        renderSalaryCharts(sal);
+      } else {
+        console.warn("[v0] No salary data to render - filtering by year may have excluded all data");
+      }
+      
+      renderEmploymentTable();
+      renderSalaryTable();
+      renderJobsTable(jobs);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadData();
+
+      // Year selector listeners for counters
+      document.getElementById('femaleYearSelect').addEventListener('change', function() {
+        const year = parseInt(this.value);
+        if (year) {
+          const yearData = allEmploymentData.filter(d => +d.year === year);
+          const femaleActive = Math.max(
+            ...yearData.map(d => +d.female_jobs || 0),
+            0
+          );
+          document.getElementById('femaleActive').textContent = Math.round(femaleActive).toLocaleString('es');
+        }
+      });
+
+      document.getElementById('maleYearSelect').addEventListener('change', function() {
+        const year = parseInt(this.value);
+        if (year) {
+          const yearData = allEmploymentData.filter(d => +d.year === year);
+          const maleActive = Math.max(
+            ...yearData.map(d => +d.male_jobs || 0),
+            0
+          );
+          document.getElementById('maleActive').textContent = Math.round(maleActive).toLocaleString('es');
+        }
+      });
+
+
+
+      // Filter button
+      document.getElementById('applyFilter').addEventListener('click', function() {
+        const yearFrom = parseInt(document.getElementById('filterFromYear').value);
+        const yearTo = parseInt(document.getElementById('filterToYear').value);
+        
+        filteredEmploymentData = allEmploymentData.filter(d => +d.year >= yearFrom && +d.year <= yearTo);
+        filteredSalaryData = allSalaryData.filter(d => +d.year >= yearFrom && +d.year <= yearTo);
+        
+        employmentCurrentPage = 1;
+        salaryCurrentPage = 1;
+        renderAll(filteredEmploymentData, filteredSalaryData, []);
+      });
+
+      // Pagination
+      document.getElementById('employmentPrevBtn').addEventListener('click', () => {
+        if (employmentCurrentPage > 1) {
+          employmentCurrentPage--;
+          renderEmploymentTable();
+        }
+      });
+
+      document.getElementById('employmentNextBtn').addEventListener('click', () => {
+        if (employmentCurrentPage < Math.ceil(filteredEmploymentData.length / ITEMS_PER_PAGE)) {
+          employmentCurrentPage++;
+          renderEmploymentTable();
+        }
+      });
+
+      document.getElementById('salaryPrevBtn').addEventListener('click', () => {
+        if (salaryCurrentPage > 1) {
+          salaryCurrentPage--;
+          renderSalaryTable();
+        }
+      });
+
+      document.getElementById('salaryNextBtn').addEventListener('click', () => {
+        if (salaryCurrentPage < Math.ceil(filteredSalaryData.length / ITEMS_PER_PAGE)) {
+          salaryCurrentPage++;
+          renderSalaryTable();
+        }
+      });
+
+      // Scraper controls
+      document.getElementById('startScraper').addEventListener('click', async () => {
+        const pages = parseInt(document.getElementById('scrapePages').value) || 10;
+        const btn = document.getElementById('startScraper');
+        const statusBox = document.getElementById('scrapingStatusBox');
+        
+        btn.textContent = 'Ejecutando...';
+        btn.disabled = true;
+        statusBox.style.display = 'block'; // Show status box
+
+        try {
+          const response = await fetch(`${API_URL}/scrape/start`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pages })
+          });
+
+          const data = await response.json();
+          console.log('[v0] Scraping started:', data);
+          
+          checkScrapingAndRefresh();
+        } catch (err) {
+          alert('Error: ' + err.message);
+          btn.textContent = 'Iniciar Scraping';
+          btn.disabled = false;
+          statusBox.style.display = 'none';
+        }
+      });
+
+      document.getElementById('cleanDB').addEventListener('click', async () => {
+        if (!confirm('¿Seguro que deseas borrar todos los datos?')) return;
+
+        const btn = document.getElementById('cleanDB');
+        btn.textContent = 'Limpiando...';
+        btn.disabled = true;
+
+        try {
+          const response = await fetch(`${API_URL}/clear-data`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ manual: true })
+          });
+
+          const result = await response.json();
+          alert(result.message || 'Base de datos limpiada');
+          loadData();
+        } catch (err) {
+          alert('Error: ' + err.message);
+        } finally {
+          btn.textContent = 'Limpiar Datos';
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
+</html>
